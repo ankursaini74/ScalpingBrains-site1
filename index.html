@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scalping Brains | Live Index & Crypto Trader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & THEME --- */
+        :root {
+            --bg-primary: #060608;
+            --bg-secondary: #0d0e12;
+            --bg-tertiary: #15171e;
+            --accent: #FF0000;
+            --accent-glow: rgba(255, 0, 0, 0.5);
+            --ticker-green: #00ff66;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(13, 14, 18, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- RESET & BASE STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        input, textarea, button {
+            font-family: inherit;
+            background: none;
+            border: none;
+            color: inherit;
+        }
+
+        /* --- REUSABLE COMPONENTS --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-padding {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            margin: 10px auto 0 auto;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.8rem 2rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .btn-secondary {
+            border: 2px solid var(--text-main);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-main);
+            color: var(--bg-primary);
+            transform: translateY(-3px);
+        }
+
+        /* --- NAVBAR (GLASSMORPHISM) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .nav-logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .nav-logo span {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-link {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 28px;
+            height: 3px;
+            background: var(--text-main);
+            transition: var(--transition);
+            border-radius: 2px;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 90vh;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 0, 0, 0.07) 0%, transparent 60%), var(--bg-primary);
+            padding-top: 80px;
+        }
+
+        .hero-content {
+            max-width: 750px;
+        }
+
+        .hero-tagline {
+            font-family: var(--font-display);
+            color: var(--ticker-green);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hero-tagline .live-pulse {
+            width: 10px;
+            height: 10px;
+            background-color: var(--ticker-green);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px var(--ticker-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+            100% { transform: scale(0.9); opacity: 1; }
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .hero-description {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            max-width: 650px;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        /* --- VIDEOS FEED SECTION --- */
+        .videos-section {
+            background: var(--bg-secondary);
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .video-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+        }
+
+        .video-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 0, 0, 0.3);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .video-thumbnail-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .video-thumbnail-wrapper iframe, .video-thumbnail-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .video-thumbnail-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .video-card:hover .video-thumbnail-overlay {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #fff;
+            box-shadow: 0 0 15px var(--accent-glow);
+            transition: var(--transition);
+        }
+
+        .video-card:hover .play-btn {
+            transform: scale(1.15);
+            background: #fff;
+            color: var(--accent);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .video-info {
+            padding: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .video-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Skeleton UI placeholders */
+        .skeleton-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            height: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 0 0 15px 0;
+            overflow: hidden;
+        }
+        .skeleton-thumb {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, #222530 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        .skeleton-text {
+            height: 20px;
+            margin: 0 1.5rem;
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, #222530 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* --- ABOUT & MARKET STATS SECTION --- */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text p {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            padding: 2rem 1rem;
+            border-radius: 6px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card:nth-child(1) .stat-number { color: var(--ticker-green); }
+        .stat-card:nth-child(2) .stat-number { color: #f5a623; } /* Gold/Crypto color */
+        .stat-card:nth-child(3) .stat-number { color: var(--accent); }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* --- CONTACT SECTION --- */
+        .contact-section {
+            background: var(--bg-secondary);
+        }
+
+        .contact-form-wrapper {
+            max-width: 650px;
+            margin: 0 auto;
+            background: var(--bg-tertiary);
+            padding: 3rem;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 8px rgba(255, 0, 0, 0.25);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        /* --- FOOTER --- */
+        .footer {
+            background: var(--bg-primary);
+            border-top: 1px solid var(--glass-border);
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .footer-logo span {
+            color: var(--accent);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .social-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .social-icon:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-4px);
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+
+        .copyright {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 3.2rem;
+            }
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 80px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 80px);
+                background: rgba(6, 6, 8, 0.98);
+                backdrop-filter: blur(10px);
+                flex-direction: column;
+                align-items: center;
+                padding-top: 3rem;
+                gap: 2rem;
+                transition: 0.4s ease-in-out;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(6px, 6px);
+            }
+            .hamburger.active span:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -8px);
+            }
+
+            .hero-title {
+                font-size: 2.3rem;
+            }
+
+            .contact-form-wrapper {
+                padding: 2rem 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="nav-logo">Scalping Brains<span>.</span></a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="#" class="nav-link">Live Room</a></li>
+                <li><a href="#videos" class="nav-link">Streams & Videos</a></li>
+                <li><a href="#about" class="nav-link">Strategy</a></li>
+                <li><a href="#contact" class="nav-link">Inquiries</a></li>
+            </ul>
+            <div class="hamburger" id="hamburgerMenu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <p class="hero-tagline"><span class="live-pulse"></span> Live Stream Analysis Active</p>
+                <h1 class="hero-title">Mastering Index Scalping & Crypto Volatility</h1>
+                <p class="hero-description">Real-time price action strategy, high-probability execution blueprints, and live market breakdown streams. Deciphering order flow across major equity indexes and crypto asset markets.</p>
+                <div class="hero-cta">
+                    <a href="https://youtube.com/channel/UCF_KU8DWd-nk-hIJL1cG1kQ" target="_blank" class="btn btn-primary"><i class="fab fa-youtube"></i> Join Live Stream</a>
+                    <a href="#videos" class="btn btn-secondary">Latest Recaps</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="videos" class="videos-section section-padding">
+        <div class="container">
+            <h2 class="section-title">Recent Stream Archives</h2>
+            <div class="video-grid" id="youtubeFeed">
+                <div class="skeleton-card">
+                    <div class="skeleton-thumb"></div>
+                    <div class="skeleton-text" style="width: 75%;"></div>
+                    <div class="skeleton-text" style="width: 50%;"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-thumb"></div>
+                    <div class="skeleton-text" style="width: 75%;"></div>
+                    <div class="skeleton-text" style="width: 50%;"></div>
+                </div>
+                <div class="skeleton-card">
+                    <div class="skeleton-thumb"></div>
+                    <div class="skeleton-text" style="width: 75%;"></div>
+                    <div class="skeleton-text" style="width: 50%;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about-section section-padding">
+        <div class="container">
+            <h2 class="section-title">The Trading Blueprint</h2>
+            <div class="about-grid">
+                <div class="about-text">
+                    <p>Scalping Brains is a dedicated hub engineered to map out order flow mechanics, psychological levels, and micro-structure setups during market hours. We strip out late lagging indicators and target mechanical risk-to-reward environments across global indices and crypto liquid assets.</p>
+                    <p>Through our live streams, we dissect active liquidity maps, build live trade layouts, and educate traders on executing with discipline, patience, and precise risk management rules.</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">INDEX</div>
+                        <div class="stat-label">Nifty, BankNifty & US30</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">CRYPTO</div>
+                        <div class="stat-label">BTC & ETH Liquidity Maps</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Live Execution Driven</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section section-padding">
+        <div class="container">
+            <h2 class="section-title">Connect & Collaborate</h2>
+            <div class="contact-form-wrapper">
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name">Name / Institution</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="form-control" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Topic</label>
+                        <input type="text" id="subject" class="form-control" placeholder="Partnership / Sponsorship / General Business" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message Brief</label>
+                        <textarea id="message" class="form-control" placeholder="State your business inquiry details..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fas fa-paper-plane"></i> Send Transmission
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-logo">Scalping Brains<span>.</span></div>
+            <div class="social-links">
+                <a href="https://youtube.com/channel/UCF_KU8DWd-nk-hIJL1cG1kQ" target="_blank" class="social-icon" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="#" target="_blank" class="social-icon" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
+                <a href="#" target="_blank" class="social-icon" aria-label="Twitter/X"><i class="fab fa-twitter"></i></a>
+                <a href="#" target="_blank" class="social-icon" aria-label="Discord"><i class="fab fa-discord"></i></a>
+            </div>
+            <div class="copyright">
+                &copy; 2026 Scalping Brains. High-Performance Trading Analytics. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- MOBILE NAV TOGGLE ---
+            const hamburgerMenu = document.getElementById('hamburgerMenu');
+            const navMenu = document.getElementById('navMenu');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            const toggleMenu = () => {
+                hamburgerMenu.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            };
+
+            hamburgerMenu.addEventListener('click', toggleMenu);
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (navMenu.classList.contains('active')) {
+                        toggleMenu();
+                    }
+                });
+            });
+
+            // --- YOUTUBE LIVE RSS FEED PARSER ---
+            const CHANNEL_ID = 'UCF_KU8DWd-nk-hIJL1cG1kQ'; 
+            const RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
+            const API_URL = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(RSS_URL)}`;
+
+            const youtubeFeedContainer = document.getElementById('youtubeFeed');
+
+            async function fetchLatestVideos() {
+                try {
+                    const response = await fetch(API_URL);
+                    if (!response.ok) throw new Error('Network latency timeout.');
+                    const data = await response.json();
+                    
+                    if (data.status === 'ok' && data.items && data.items.length > 0) {
+                        youtubeFeedContainer.innerHTML = ''; // Clear skeleton
+                        
+                        const latestVideos = data.items.slice(0, 3);
+                        
+                        latestVideos.forEach(video => {
+                            // Pull out string segment structure mapping original video guid array
+                            const videoId = video.guid.split(':')[2] || video.link.split('v=')[1];
+                            const formattedDate = new Date(video.pubDate).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            });
+
+                            const cardHtml = `
+                                <article class="video-card">
+                                    <div class="video-thumbnail-wrapper" onclick="loadIframe(this, '${videoId}')">
+                                        <img src="https://img.youtube.com/vi/${videoId}/maxresdefault.jpg" alt="${video.title}" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${videoId}/hqdefault.jpg'">
+                                        <div class="video-thumbnail-overlay">
+                                            <div class="play-btn"><i class="fas fa-play"></i></div>
+                                        </div>
+                                    </div>
+                                    <div class="video-info">
+                                        <h3 class="video-title">${video.title}</h3>
+                                        <div class="video-date">${formattedDate}</div>
+                                    </div>
+                                </article>
+                            `;
+                            youtubeFeedContainer.insertAdjacentHTML('beforeend', cardHtml);
+                        });
+                    } else {
+                        throw new Error('Data validation footprint anomaly.');
+                    }
+                } catch (error) {
+                    console.error('Error handling live RSS feed parser:', error);
+                    renderFallbackFeed();
+                }
+            }
+
+            function renderFallbackFeed() {
+                youtubeFeedContainer.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 2.5rem; color: var(--text-muted); background: var(--bg-tertiary); border-radius: 6px; border: 1px dashed var(--glass-border);">
+                        <i class="fas fa-chart-line" style="font-size: 2rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                        <p style="margin-bottom: 1rem;">Live feed connection down. Proceed directly to the main live stream architecture hub below.</p>
+                        <a href="https://youtube.com/channel/${CHANNEL_ID}" target="_blank" class="btn btn-primary">Go to Live Terminal</a>
+                    </div>
+                `;
+            }
+
+            fetchLatestVideos();
+
+            // --- CONTACT FORM SUBMISSION ---
+            const contactForm = document.getElementById('contactForm');
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name').value;
+                alert(`Data secure. Signal received from: ${name}. Market desk will respond if validation criteria aligns.`);
+                contactForm.reset();
+            });
+        });
+
+        // --- DYNAMIC IFRAME INJECTION ---
+        function loadIframe(wrapper, videoId) {
+            wrapper.innerHTML = `
+                <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" 
+                        title="YouTube Stream Player" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen>
+                </iframe>
+            `;
+        }
+    </script>
+</body>
+</html>
